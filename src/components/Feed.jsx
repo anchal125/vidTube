@@ -1,3 +1,4 @@
+import { youtube } from '../youtube'
 import React, { useTransition, useContext, useEffect, useState } from 'react'
 import "./Feed.css"
 import {Link,useNavigate} from 'react-router-dom'
@@ -6,7 +7,7 @@ import { Context } from '../store/context'
 import { Loader } from './Loader'
 
 export const Feed = ({category}) => {
-  const {API_KEY,value_converter, categoryname}=useContext(Context)
+  const {value_converter, categoryname}=useContext(Context)
   const [data,setData]=useState(null)
   const [pending,startTransition]=useTransition()
   const navigate = useNavigate()
@@ -15,8 +16,7 @@ export const Feed = ({category}) => {
   useEffect(()=>{
     startTransition(async()=>{
       try {
-        const videoList_url=`https://youtube.googleapis.com/youtube/v3/videos?part=snippet%2CcontentDetails%2Cstatistics&chart=mostPopular&maxResults=50&regionCode=IN&videoCategoryId=${category}&key=${API_KEY}`
-        const data=await fetch(videoList_url)
+        const data=await youtube("feed", category)
         if (!data.ok) {
           navigate("/error")
         }

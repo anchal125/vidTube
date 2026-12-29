@@ -1,13 +1,12 @@
+import { youtube } from '../youtube'
 import React from 'react'
-import "./recommended.css"
-import { useState,useEffect,useContext,useTransition } from 'react'
+import "./Recommended.css"
+import { useState,useEffect,useTransition } from 'react'
 import { Link,useNavigate } from 'react-router-dom'
-import { Context } from '../store/context'
 import { Loader } from './Loader'
 import { Videocard } from './Videocard'
 
 export const Recommended = ({category}) => {
-  const {API_KEY}=useContext(Context)
   const [apiData,setApiData]=useState(null)
   const [pending, startTransition] = useTransition();
   const navigate = useNavigate()
@@ -15,8 +14,7 @@ export const Recommended = ({category}) => {
 useEffect(() => {
   startTransition(async () => {
     try {
-      const relatedVideo_url = `https://youtube.googleapis.com/youtube/v3/videos?part=snippet%2CcontentDetails%2Cstatistics&chart=mostPopular&maxResults=45&regionCode=IN&videoCategoryId=${category}&key=${API_KEY}`;
-      const response = await fetch(relatedVideo_url);
+      const response = await youtube("related", category);
       if (!response.ok) {
         navigate("/error")
       }

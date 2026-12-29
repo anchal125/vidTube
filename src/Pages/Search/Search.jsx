@@ -1,16 +1,14 @@
+import { youtube } from '../../youtube'
 import React, { useEffect, useState, useTransition } from 'react'
 import "./Search.css"
 import { useNavigate, useParams } from 'react-router-dom'
 import { FaFilter } from "react-icons/fa";
-import { useContext } from 'react';
-import { Context } from '../../store/context';
 import moment from 'moment';
 import { Link } from 'react-router-dom';
 import { Loader } from '../../components/Loader';
 
 
 export const Search = () => {
-  const {API_KEY}=useContext(Context)
   const {query}=useParams()
   const navigate=useNavigate()
   const [pending,startTransition]=useTransition()
@@ -19,8 +17,7 @@ export const Search = () => {
   useEffect(()=>{
     startTransition(async()=>{
       try {
-        const search_url = `https://youtube.googleapis.com/youtube/v3/search?part=snippet&maxResults=25&q=${query}&type=video&key=${API_KEY}`;
-        const response = await fetch(search_url);
+        const response = await youtube("search", query);
         if (!response.ok) {
           navigate("/error")
         }

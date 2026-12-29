@@ -1,3 +1,4 @@
+import { youtube } from '../youtube'
 import React, { useEffect, useState, useContext } from 'react';
 import "./PlayVideo.css";
 import like from "../assets/like.png";
@@ -9,7 +10,7 @@ import { Context } from '../store/context';
 import { useNavigate } from 'react-router-dom';
 
 export const PlayVideo = ({ VideoId }) => {
-  const { API_KEY, value_converter, setWatchHistory } = useContext(Context);
+  const { value_converter, setWatchHistory } = useContext(Context);
   const [apiData, setApiData] = useState(null);
   const [channelData, setChannelData] = useState(null);
   const [commentData, setCommentData] = useState([]);
@@ -18,14 +19,14 @@ export const PlayVideo = ({ VideoId }) => {
   useEffect(() => {
     const fetchVideoData = async () => {
       try {
-        const videoDetails_url = `https://youtube.googleapis.com/youtube/v3/videos?part=snippet%2CcontentDetails%2Cstatistics&id=${VideoId}&key=${API_KEY}`;
-        const res = await fetch(videoDetails_url);
+        const res = await youtube("video", VideoId);
         
         if (!res.ok) {
           throw new Error(`HTTP error! Status: ${res.status}`);
         }
 
         const data = await res.json();
+        if (!data.items?.length) throw new Error("Video unavailable");
         setApiData(data.items[0]);
 
         setWatchHistory(prev => {
@@ -39,8 +40,7 @@ export const PlayVideo = ({ VideoId }) => {
       }
 
       try {
-        const comment_url = `https://youtube.googleapis.com/youtube/v3/commentThreads?part=snippet%2Creplies&maxResults=50&videoId=${VideoId}&key=${API_KEY}`;
-        const commentRes = await fetch(comment_url);
+        const commentRes = await youtube("comments", VideoId);
 
         if (!commentRes.ok) {
           throw new Error(`HTTP error! Status: ${commentRes.status}`);
@@ -51,7 +51,7 @@ export const PlayVideo = ({ VideoId }) => {
         
       } catch (error) {
         console.error("Comment Data Fetch Error:", error.message);
-        navigate("/error");
+        setCommentData([]);
       }
     };
 
@@ -62,8 +62,7 @@ export const PlayVideo = ({ VideoId }) => {
     const fetchChannelData = async () => {
       if (apiData) {
         try {
-          const channelData_url = `https://youtube.googleapis.com/youtube/v3/channels?part=snippet%2CcontentDetails%2Cstatistics&id=${apiData.snippet.channelId}&key=${API_KEY}`;
-          const res = await fetch(channelData_url);
+          const res = await youtube("channel", apiData.snippet.channelId);
 
           if (!res.ok) {
             throw new Error(`HTTP error! Status: ${res.status}`);
@@ -115,7 +114,7 @@ export const PlayVideo = ({ VideoId }) => {
                   {item.snippet.topLevelComment.snippet.authorDisplayName}
                   <span>{moment(item.snippet.topLevelComment.snippet.publishedAt).fromNow()}</span>
                 </h3>
-                <p dangerouslySetInnerHTML={{ __html: item.snippet.topLevelComment.snippet.textDisplay }} />
+                <p>{item.snippet.topLevelComment.snippet.textDisplay}</p>
                 <div className="like-dislike">
                   <span>
                     <img loading='lazy' src={like} alt="Like" />

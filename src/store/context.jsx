@@ -14,7 +14,6 @@ export const ContextProvider=({children})=>{
   
 
 
-  const API_KEY = import.meta.env.VITE_YOUTUBE_API_KEY
   localStorage.setItem("watchHistory",JSON.stringify(watchHistory))
   
   const checkDecimalZeroAfterFix = (number) => {
@@ -83,7 +82,6 @@ export const ContextProvider=({children})=>{
 
 
   const contextValue={
-    API_KEY,
     categoryname,
     value_converter,
     setWatchHistory,

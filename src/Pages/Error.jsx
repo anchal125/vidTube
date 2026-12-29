@@ -1,5 +1,5 @@
 import React from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 
 const error={
   color:'red',cursor:'pointer'
@@ -7,11 +7,12 @@ const error={
 }
 
 export const Error = () => {
+  const unavailable = useLocation().pathname === '/error'
   return (
     <div style={{position:'absolute',top:"50%",left:"50%",transform:"translate(-50%,-50%)"}}>
       <div>
-        <h1>Error 404</h1>
-        <p>Oops! The page you're looking for doesn't exist.</p>
+        <h1>{unavailable ? 'Videos temporarily unavailable' : 'Error 404'}</h1>
+        <p>{unavailable ? 'VidTube could not load videos. Please try again later.' : 'This page does not exist.'}</p>
         <Link to="/" style={error}>Go Back</Link>
       </div>
     </div>
